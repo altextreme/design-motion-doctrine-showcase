@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Motion Doctrine Showcase</title>
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --paper: rgba(255,255,255,0.72);
+      --paper-strong: rgba(255,255,255,0.92);
+      --ink: #181512;
+      --muted: #655d55;
+      --line: rgba(24, 21, 18, 0.1);
+      --accent: #7d5037;
+      --accent-2: #2f5e5a;
+      --glow: rgba(125, 80, 55, 0.16);
+      --shadow: 0 24px 60px rgba(44, 30, 20, 0.12);
+      --radius-xl: 32px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --measure: 66ch;
+      --max: 1280px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(125,80,55,.14), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(47,94,90,.12), transparent 22%),
+        linear-gradient(180deg, #f8f4ed 0%, #f2ece3 42%, #eee7dc 100%);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: rgba(125,80,55,.18);
+      color: var(--ink);
+    }
+
+    a { color: inherit; }
+
+    .site-shell {
+      width: min(calc(100% - 40px), var(--max));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(245, 240, 232, 0.72);
+      border-bottom: 1px solid rgba(24,21,18,0.06);
+    }
+
+    .topbar-inner {
+      width: min(calc(100% - 40px), var(--max));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 6px rgba(125,80,55,.08);
+      flex: 0 0 auto;
+    }
+
+    .topnav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .topnav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .02em;
+      transition: color .24s var(--ease), transform .24s var(--ease);
+    }
+
+    .topnav a:hover,
+    .topnav a:focus-visible {
+      color: var(--ink);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    main { padding-bottom: 120px; }
+
+    .hero {
+      padding: 64px 0 36px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 28px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    h1, h2, h3, .display, .serif {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 11ch;
+      font-size: clamp(3.4rem, 8vw, 7rem);
+      line-height: .92;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      margin: 24px 0 0;
+      max-width: 34ch;
+      color: var(--muted);
+      font-size: clamp(1.06rem, 1.3vw, 1.26rem);
+      line-height: 1.52;
+      text-wrap: pretty;
+    }
+
+    .hero-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.6);
+      border: 1px solid rgba(24,21,18,.08);
+      color: var(--muted);
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(46, 32, 23, 0.05);
+    }
+
+    .chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .hero-panel,
+    .panel,
+    .quote-panel,
+    .metric-panel,
+    .critique-card,
+    .motion-stage,
+    .text-shape-panel,
+    .surface-panel,
+    .final-panel {
+      background: var(--paper);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-panel {
+      padding: 28px;
+      min-height: 520px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: auto -14% -20% auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(125,80,55,.16), transparent 68%);
+      pointer-events: none;
+    }
+
+    .quiet-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .hero-diagram {
+      align-self: center;
+      display: grid;
+      gap: 16px;
+    }
+
+    .flow-row {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1.1fr .9fr .7fr;
+      align-items: end;
+    }
+
+    .flow-box {
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid rgba(24,21,18,.08);
+      background: rgba(255,255,255,.7);
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 12px;
+      transform: translateY(22px);
+      opacity: 0;
+      transition: transform .7s var(--ease), opacity .7s var(--ease), background .32s var(--ease);
+    }
+
+    .flow-box.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .flow-box strong {
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+
+    .flow-box p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink);
+      line-height: 1.4;
+      max-width: 24ch;
+    }
+
+    .small-rule {
+      padding-top: 16px;
+      border-top: 1px solid rgba(24,21,18,.08);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    section {
+      padding-top: 56px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 26px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-top: 8px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: .98;
+      max-width: 13ch;
+      text-wrap: balance;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: var(--measure);
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 26px;
+    }
+
+    .principle-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .principle-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: start;
+      padding-top: 18px;
+      border-top: 1px solid rgba(24,21,18,.08);
+    }
+
+    .principle-item:first-child { padding-top: 0; border-top: none; }
+
+    .principle-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--paper-strong);
+      background: linear-gradient(135deg, var(--accent), #ab7557);
+      box-shadow: 0 10px 24px rgba(125,80,55,.18);
+    }
+
+    .principle-item h3,
+    .quote-panel h3,
+    .text-shape-panel h3,
+    .motion-stage h3,
+    .surface-panel h3,
+    .final-panel h3 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      line-height: 1.04;
+    }
+
+    .principle-item p,
+    .quote-panel p,
+    .metric-panel p,
+    .critique-card p,
+    .text-shape-panel p,
+    .surface-panel p,
+    .final-panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.62;
+      text-wrap: pretty;
+    }
+
+    .quote-panel {
+      padding: 28px;
+      min-height: 100%;
+      display: grid;
+      gap: 24px;
+      align-content: space-between;
+    }
+
+    .quote-mark {
+      font-family: Georgia, serif;
+      font-size: 5rem;
+      line-height: .7;
+      color: rgba(125,80,55,.34);
+    }
+
+    .quote-panel blockquote {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.6rem);
+      line-height: 1.08;
+      max-width: 14ch;
+      letter-spacing: -.03em;
+    }
+
+    .quote-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 22px;
+    }
+
+    .metric-panel {
+      padding: 28px;
+    }
+
+    .measure-line {
+      margin: 14px 0 0;
+      width: min(100%, 66ch);
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.68);
+      border: 1px solid rgba(24,21,18,.08);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .text-shape-panel {
+      padding: 28px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .shape-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .shape-block {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(24,21,18,.08);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .shape-block.bad {
+      background: rgba(108, 66, 51, 0.08);
+      border-color: rgba(108,66,51,.16);
+    }
+
+    .shape-block.good {
+      background: rgba(47, 94, 90, 0.08);
+      border-color: rgba(47,94,90,.16);
+    }
+
+    .shape-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .shape-copy {
+      max-width: 46ch;
+      font-size: 16px;
+      line-height: 1.76;
+      text-wrap: pretty;
+    }
+
+    .shape-block.bad .shape-copy {
+      max-width: none;
+      line-height: 1.32;
+      font-size: 14px;
+      letter-spacing: .01em;
+    }
+
+    .critique-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 18px;
+    }
+
+    .critique-card {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .score {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .score strong {
+      font-size: clamp(2rem, 3vw, 3rem);
+      font-family: Georgia, serif;
+      line-height: .9;
+      letter-spacing: -.05em;
+    }
+
+    .score span {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .critique-card ul,
+    .surface-panel ul,
+    .final-panel ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      display: grid;
+      gap: 8px;
+      line-height: 1.56;
+    }
+
+    .motion-layout {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .surface-panel,
+    .motion-stage,
+    .final-panel {
+      padding: 28px;
+    }
+
+    .motion-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 460px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 20px;
+    }
+
+    .motion-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .motion-controls button {
+      appearance: none;
+      border: 1px solid rgba(24,21,18,.1);
+      background: rgba(255,255,255,.7);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .24s var(--ease), color .24s var(--ease), transform .24s var(--ease), border-color .24s var(--ease);
+      min-height: 44px;
+    }
+
+    .motion-controls button.active,
+    .motion-controls button:hover,
+    .motion-controls button:focus-visible {
+      background: rgba(24,21,18,.95);
+      color: #fff;
+      border-color: rgba(24,21,18,.95);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .stage-shell {
+      position: relative;
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+    }
+
+    .state-card {
+      position: absolute;
+      width: min(100%, 420px);
+      padding: 22px;
+      border-radius: 24px;
+      border: 1px solid rgba(24,21,18,.08);
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 28px 50px rgba(34, 25, 18, 0.12);
+      transform-origin: center center;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity .55s var(--ease),
+        transform .62s var(--ease),
+        filter .55s var(--ease);
+      filter: blur(6px);
+    }
+
+    .state-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0,0,0) scale(1);
+      filter: blur(0);
+    }
+
+    .state-card.before { transform: translate3d(-42px, 18px, 0) scale(.96); }
+    .state-card.after { transform: translate3d(42px, -14px, 0) scale(.96); }
+
+    .state-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(47,94,90,.1);
+      border-radius: 999px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .state-card h4 {
+      margin: 16px 0 8px;
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      letter-spacing: -.04em;
+      line-height: 1;
+    }
+
+    .state-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+      max-width: 30ch;
+    }
+
+    .state-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .motion-caption {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid rgba(24,21,18,.08);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .surface-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .surface-layout {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+    }
+
+    .surface-bands {
+      display: grid;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .band {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(24,21,18,.08);
+      background: rgba(255,255,255,.72);
+      display: grid;
+      gap: 4px;
+    }
+
+    .band strong {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+
+    .band span {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .manifesto {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .final-panel .display {
+      font-size: clamp(2rem, 3.6vw, 3.5rem);
+      line-height: .98;
+      max-width: 12ch;
+      margin: 0 0 16px;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    footer {
+      padding: 56px 0 24px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .03em;
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .principles-grid,
+      .metrics-row,
+      .motion-layout,
+      .surface-layout,
+      .manifesto,
+      .section-head,
+      .surface-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .critique-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-panel { min-height: auto; }
+      .section-head h2,
+      .hero h1,
+      .quote-panel blockquote,
+      .final-panel .display { max-width: none; }
+    }
+
+    @media (max-width: 760px) {
+      body { background-size: cover; }
+      .site-shell, .topbar-inner { width: min(calc(100% - 28px), var(--max)); }
+      .hero { padding-top: 42px; }
+      .hero-panel, .panel, .quote-panel, .metric-panel, .critique-card, .motion-stage, .text-shape-panel, .surface-panel, .final-panel { border-radius: 24px; }
+      .shape-compare,
+      .flow-row,
+      .small-rule {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner { align-items: flex-start; }
+      .topnav { gap: 12px; }
+      .motion-caption { grid-template-columns: 1fr; }
+      .state-card h4 { font-size: 1.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal,
+      .flow-box,
+      .state-card {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark"></span><span>Design + Motion Doctrine Showcase</span></div>
+      <nav class="topnav" aria-label="Section navigation">
+        <a href="#principles">Principles</a>
+        <a href="#type">Typography</a>
+        <a href="#critique">Critique</a>
+        <a href="#motion">Motion</a>
+        <a href="#surface">Surface</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-shell">
+    <section class="hero reveal" id="top">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">A single piece built to prove the learning</p>
+          <h1>Good design is controlled attention.</h1>
+          <p class="hero-lead">This artifact is a deliberate showcase of the system I have been building: hierarchy before decoration, typography as shape, motion as continuity, and composition as the real engine of quality.</p>
+          <div class="hero-meta" aria-label="Design contract summary">
+            <span class="chip">Surface: Decide / Learn</span>
+            <span class="chip">Primary message: clarity over clutter</span>
+            <span class="chip">Motion posture: subtle and instructive</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Attention order diagram">
+          <div class="quiet-note">
+            <span>Attention order</span>
+            <span>What stays quiet</span>
+          </div>
+          <div class="hero-diagram">
+            <div class="flow-row">
+              <div class="flow-box active">
+                <strong>Notice</strong>
+                <p>A single large claim lands first through scale, contrast, and isolation.</p>
+              </div>
+              <div class="flow-box active">
+                <strong>Understand</strong>
+                <p>Supporting language carries a calm, readable shape rather than a wall of text.</p>
+              </div>
+              <div class="flow-box active">
+                <strong>Act</strong>
+                <p>Controls, sections, and motion only appear when they clarify the next step.</p>
+              </div>
+            </div>
+          </div>
+          <div class="small-rule">
+            <div>Quiet background texture instead of loud gradients.</div>
+            <div>Asymmetric balance instead of equal-weight sameness.</div>
+            <div>Editorial type posture instead of default SaaS filler.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="principles" class="reveal">
+      <div class="section-head">
+        <div class="section-label">Principles</div>
+        <div>
+          <h2>The piece is built around five decisions.</h2>
+          <p>I wanted the artifact itself to embody the doctrine rather than merely talk about it. So each section demonstrates a design decision that emerged from the research: composition first, one dominant idea per region, grouped meaning, edited copy, and restrained motion.</p>
+        </div>
+      </div>
+
+      <div class="principles-grid">
+        <div class="panel principle-stack">
+          <div class="principle-item">
+            <div class="principle-num">01</div>
+            <div>
+              <h3>Composition before coloration</h3>
+              <p>The layout is doing the work here. The page is not trying to win with effects. It uses scale, offsets, breathing room, and uneven weight to create direction.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <div class="principle-num">02</div>
+            <div>
+              <h3>One idea per section</h3>
+              <p>Each block has a single job: establish the thesis, show text shape, demonstrate critique, prove motion, or explain surface choice. No section is trying to do all five at once.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <div class="principle-num">03</div>
+            <div>
+              <h3>Grouping without ornamental scaffolding</h3>
+              <p>Relationships are shown with proximity, consistent rhythm, and restrained repetition instead of decorative rails, badges, or extra visual noise pretending to be hierarchy.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <div class="principle-num">04</div>
+            <div>
+              <h3>Premium through editing</h3>
+              <p>The page intentionally uses a narrow palette, few type voices, and only a handful of surface treatments. It tries to feel composed instead of over-produced.</p>
+            </div>
+          </div>
+          <div class="principle-item">
+            <div class="principle-num">05</div>
+            <div>
+              <h3>Motion that teaches, not distracts</h3>
+              <p>The interaction below exists to explain continuity and pacing. It does not loop pointlessly, and it respects reduced-motion settings.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="quote-panel">
+          <div>
+            <div class="quote-mark">“</div>
+            <blockquote>The best-looking work is often the work that knows what to leave quiet.</blockquote>
+          </div>
+          <div class="quote-foot">
+            <span>Hierarchy over decoration</span>
+            <span>Restraint over noise</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="type" class="reveal">
+      <div class="section-head">
+        <div class="section-label">Typography</div>
+        <div>
+          <h2>Text has a silhouette before it has a meaning.</h2>
+          <p>The typography work here is doing two jobs. It needs to remain readable, but it also needs to create a calm visual texture. So the body measure stays near an editorial reading width, the leading stays open, and the line breaks avoid a noisy edge.</p>
+        </div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-panel">
+          <h3 class="serif" style="margin:0;font-size:2rem;line-height:1;">Readable measure, deliberate rhythm.</h3>
+          <p style="margin-top:14px;max-width:34ch;">This copy block is intentionally set to a comfortable width rather than stretching across the container. It is easier to read, easier to scan, and it produces a more stable text shape.</p>
+          <div class="measure-line">Target body measure: approximately 45–75 characters per line, with this piece tuned close to the calmer middle of that range.</div>
+        </div>
+
+        <div class="text-shape-panel">
+          <h3>Bad density versus edited shape</h3>
+          <div class="shape-compare">
+            <div class="shape-block bad">
+              <div class="shape-label">Too dense</div>
+              <div class="shape-copy">When a design keeps adding ideas without editing, text becomes a heavy rectangle of similar-looking lines. The message stops feeling guided and starts feeling dumped. The eye has to work too hard just to decide where to begin, which means the hierarchy is already failing before the reader has processed the words.</div>
+            </div>
+            <div class="shape-block good">
+              <div class="shape-label">Edited shape</div>
+              <div class="shape-copy">When a design chooses one message, trims the rest, and gives the lines room to breathe, the block becomes calmer. The shape reads as intentional. The eye knows where to start, where to rest, and what matters most.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="critique" class="reveal">
+      <div class="section-head">
+        <div class="section-label">Critique</div>
+        <div>
+          <h2>A stronger review system creates stronger work.</h2>
+          <p>I did not want the improvement to live only in taste. It needed to live in a repeatable review loop. So I turned the research into a doctrine, a critique form, and a typography rubric that future artifacts can actually be judged against.</p>
+        </div>
+      </div>
+
+      <div class="critique-grid">
+        <article class="critique-card">
+          <div class="score"><strong>1–3s</strong><span>clarity window</span></div>
+          <p>The dominant message should be understandable almost immediately. If the viewer has to scan multiple equal-weight regions to find the point, the composition is under-disciplined.</p>
+        </article>
+        <article class="critique-card">
+          <div class="score"><strong>0–4</strong><span>scored categories</span></div>
+          <p>The critique form scores hierarchy, composition, typography, grouping, contrast, placement fit, brand tone, motion purpose, and pacing. That makes improvement more specific than “make it nicer.”</p>
+        </article>
+        <article class="critique-card">
+          <div class="score"><strong>Low</strong><span>slop score</span></div>
+          <p>This piece intentionally avoids most classic AI-design tells: no default indigo tech haze, no centered stack everywhere, no equal feature-tile filler, no glassy ornament without purpose.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="motion" class="reveal">
+      <div class="section-head">
+        <div class="section-label">Motion</div>
+        <div>
+          <h2>Motion should preserve continuity, not demand attention for itself.</h2>
+          <p>The demo below uses one controlled transition to show the same idea in three states. It is meant to clarify sequence and keep context intact. The motion is subtle on purpose: enough to teach the eye, not enough to compete with the content.</p>
+        </div>
+      </div>
+
+      <div class="motion-layout">
+        <aside class="surface-panel">
+          <h3>What this demo is proving</h3>
+          <p>Good motion is not about “adding energy.” It is about making state change legible. The viewer should feel that the interface continued into its next state rather than abruptly replaced itself.</p>
+          <ul style="margin-top:18px;">
+            <li>Each state has one dominant message.</li>
+            <li>The trigger is explicit and user-controlled.</li>
+            <li>Motion direction is consistent enough to preserve orientation.</li>
+            <li>Reduced-motion users are respected.</li>
+          </ul>
+        </aside>
+
+        <div class="motion-stage" aria-label="Motion continuity demonstration">
+          <div>
+            <h3 style="margin-bottom:14px;">Continuity study</h3>
+            <div class="motion-controls" role="tablist" aria-label="Motion states">
+              <button class="active" data-state="0" role="tab" aria-selected="true">01 Notice</button>
+              <button data-state="1" role="tab" aria-selected="false">02 Understand</button>
+              <button data-state="2" role="tab" aria-selected="false">03 Act</button>
+            </div>
+          </div>
+
+          <div class="stage-shell">
+            <article class="state-card active" data-card="0">
+              <div class="state-tag">First state</div>
+              <h4>The signal arrives cleanly.</h4>
+              <p>A large claim appears with enough isolation to be unmistakably first. Supporting detail remains quieter so the eye does not split too early.</p>
+              <div class="state-footer"><span>Scale</span><span>Isolation</span></div>
+            </article>
+
+            <article class="state-card after" data-card="1">
+              <div class="state-tag">Second state</div>
+              <h4>Meaning unfolds without crowding.</h4>
+              <p>Once the main point lands, supporting language enters as a readable block. The transition preserves place instead of forcing the viewer to re-orient.</p>
+              <div class="state-footer"><span>Continuity</span><span>Readable measure</span></div>
+            </article>
+
+            <article class="state-card after" data-card="2">
+              <div class="state-tag">Third state</div>
+              <h4>Action becomes obvious.</h4>
+              <p>The final state makes the next move clear. By waiting until now to emphasize interaction, the design avoids asking for action before comprehension exists.</p>
+              <div class="state-footer"><span>Priority</span><span>Confidence</span></div>
+            </article>
+          </div>
+
+          <div class="motion-caption">
+            <span id="motionCaption">State 1 prioritizes recognition: the viewer knows what matters before they are asked to interpret anything else.</span>
+            <span>Motion posture: subtle</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="surface" class="reveal">
+      <div class="section-head">
+        <div class="section-label">Surface choice</div>
+        <div>
+          <h2>The surface decides the composition.</h2>
+          <p>This piece is a Decide / Learn surface, so a hero is appropriate. If this were a dashboard, the same composition would be wrong. That single distinction is one of the highest-leverage things I learned: bad AI design is often a surface mismatch disguised as a style problem.</p>
+        </div>
+      </div>
+
+      <div class="surface-layout">
+        <div class="surface-panel">
+          <h3>Why this surface works here</h3>
+          <p>The job of this artifact is to persuade and demonstrate. It needs a strong opening statement, then a sequence of explanatory sections, then a proof of motion and critique. That is a Decide / Learn structure, not a monitor, not a dashboard, and not a feature grid.</p>
+          <div class="surface-bands">
+            <div class="band"><strong>Primary</strong><span>Convince the viewer that the design system is coherent and intentional.</span></div>
+            <div class="band"><strong>Secondary</strong><span>Demonstrate the system through typography, motion, and critique infrastructure.</span></div>
+            <div class="band"><strong>Quiet</strong><span>Background ornament, extra controls, and decorative effects stay subordinate.</span></div>
+          </div>
+        </div>
+
+        <div class="surface-grid">
+          <article class="critique-card">
+            <div class="score"><strong>No</strong><span>feature-tile grid</span></div>
+            <p>I avoided the default “three equal cards under a headline” pattern because it would flatten priority and make the piece feel templated.</p>
+          </article>
+          <article class="critique-card">
+            <div class="score"><strong>Yes</strong><span>asymmetric balance</span></div>
+            <p>The layout uses asymmetry and staggered density to create visual pull without feeling chaotic or overly expressive.</p>
+          </article>
+          <article class="critique-card">
+            <div class="score"><strong>Quiet</strong><span>color system</span></div>
+            <p>The palette stays warm, restrained, and editorial so the hierarchy comes from composition rather than from loud contrast tricks.</p>
+          </article>
+          <article class="critique-card">
+            <div class="score"><strong>Real</strong><span>review loop</span></div>
+            <p>The piece also stands for a process change: future work can now be critiqued with repeatable standards instead of only intuition.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <div class="manifesto">
+        <div class="final-panel">
+          <p class="eyebrow" style="margin-bottom:18px;">What I believe the improvement actually is</p>
+          <p class="display">Not better decoration. Better judgment.</p>
+          <p style="max-width:35ch;">The real improvement is that I now have a more coherent internal standard for what makes design feel premium, readable, credible, and calm. I can still make something expressive when asked, but the expression should now sit on top of stronger structure.</p>
+        </div>
+        <aside class="final-panel">
+          <h3>What this piece was designed to prove</h3>
+          <ul>
+            <li>I can choose a surface instead of defaulting to a generic pattern.</li>
+            <li>I can use typography as visual shape, not just content delivery.</li>
+            <li>I can make motion teach continuity instead of chasing spectacle.</li>
+            <li>I can critique work with a repeatable doctrine instead of vague taste language.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      Built as a standalone HTML artifact to showcase the learned design doctrine, typography system, critique loop, and restrained motion posture.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+      reveals.forEach((el) => observer.observe(el));
+
+      const buttons = Array.from(document.querySelectorAll('.motion-controls button'));
+      const cards = Array.from(document.querySelectorAll('.state-card'));
+      const caption = document.getElementById('motionCaption');
+      const captions = [
+        'State 1 prioritizes recognition: the viewer knows what matters before they are asked to interpret anything else.',
+        'State 2 adds meaning without breaking context: motion exists to preserve orientation while the explanation deepens.',
+        'State 3 delays emphasis on action until comprehension exists, so the interface feels confident instead of needy.'
+      ];
+
+      function setState(index) {
+        buttons.forEach((button, i) => {
+          const active = i === index;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-selected', String(active));
+        });
+
+        cards.forEach((card, i) => {
+          card.classList.remove('active', 'before', 'after');
+          if (i === index) {
+            card.classList.add('active');
+          } else if (i < index) {
+            card.classList.add('before');
+          } else {
+            card.classList.add('after');
+          }
+        });
+
+        caption.textContent = captions[index];
+      }
+
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => setState(index));
+      });
+
+      setState(0);
+    })();
+  </script>
+</body>
+</html>
